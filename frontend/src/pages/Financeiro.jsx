@@ -41,6 +41,7 @@ export default function Financeiro() {
 
   const [matriculas, setMatriculas] = useState([])
   const [cobrancas, setCobrancas] = useState([])
+  const [atrasadas, setAtrasadas] = useState([])
   const [carregandoCobrancas, setCarregandoCobrancas] = useState(true)
   const [cobrancaSelecionada, setCobrancaSelecionada] = useState(null)
   const [formaCobranca, setFormaCobranca] = useState('PIX')
@@ -49,6 +50,7 @@ export default function Financeiro() {
   async function carregar() {
     setCarregando(true)
     setErro('')
+    carregarAtrasadas()
     try {
       const [listaReservas, resumoDia] = await Promise.all([
         financeiroService.visaoDoDia(data),
@@ -66,6 +68,11 @@ export default function Financeiro() {
     } finally {
       setCarregando(false)
     }
+  }
+
+  // Reservas de dias anteriores ainda sem pagamento (cliente pagou depois do dia da reserva)
+  function carregarAtrasadas() {
+    financeiroService.reservasPendentes().then(setAtrasadas).catch(() => setAtrasadas([]))
   }
 
   async function carregarCobrancas() {
@@ -207,6 +214,47 @@ export default function Financeiro() {
       </div>
 
       {erro && <p className="text-red-600 text-sm mb-4">{erro}</p>}
+
+      {atrasadas.length > 0 && (
+        <div className="bg-white rounded-xl shadow overflow-hidden mb-6">
+          <div className="px-4 py-3 bg-amber-50 border-b flex items-center gap-2">
+            <Clock size={16} className="text-amber-600" />
+            <h3 className="font-semibold text-araca-azul text-sm">
+              Reservas de dias anteriores com pagamento pendente ({atrasadas.length})
+            </h3>
+          </div>
+          <div className="overflow-x-auto"><table className="w-full text-sm">
+            <thead className="bg-gray-50 text-gray-600 text-left">
+              <tr>
+                <th className="px-4 py-2">Data</th>
+                <th className="px-4 py-2">Horário</th>
+                <th className="px-4 py-2">Quadra</th>
+                <th className="px-4 py-2">Cliente</th>
+                <th className="px-4 py-2">Total</th>
+                <th className="px-4 py-2">Pago</th>
+                <th className="px-4 py-2"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {atrasadas.map((r) => (
+                <tr key={r.reservaId} className="border-t">
+                  <td className="px-4 py-2">{format(new Date(r.inicio), 'dd/MM/yyyy')}</td>
+                  <td className="px-4 py-2">{format(new Date(r.inicio), 'HH:mm')} às {format(new Date(r.fim), 'HH:mm')}</td>
+                  <td className="px-4 py-2">{r.quadraNome}</td>
+                  <td className="px-4 py-2 font-medium text-araca-azul">{r.clienteNome}</td>
+                  <td className="px-4 py-2">R$ {Number(r.valorTotal).toFixed(2)}</td>
+                  <td className="px-4 py-2">R$ {Number(r.valorPago).toFixed(2)}</td>
+                  <td className="px-4 py-2 text-right">
+                    <button onClick={() => abrirPagamento(r)} className="text-araca-verde-escuro hover:underline font-medium">
+                      Registrar pagamento
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table></div>
+        </div>
+      )}
 
       {!carregandoCobrancas && cobrancas.length > 0 && (
         <div className="bg-white rounded-xl shadow overflow-hidden mb-6">

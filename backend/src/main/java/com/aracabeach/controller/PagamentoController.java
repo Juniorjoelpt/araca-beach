@@ -39,6 +39,12 @@ public class PagamentoController {
         return pagamentoService.visaoFinanceiraDoDia(data);
     }
 
+    /** Reservas de dias anteriores que ainda tem valor a receber (pagamento feito depois do dia). */
+    @GetMapping("/reservas-pendentes")
+    public List<ReservaFinanceiroResponse> reservasPendentes() {
+        return pagamentoService.reservasPendentesAnteriores();
+    }
+
     @GetMapping("/resumo")
     public ResumoCaixaResponse resumo(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data) {

@@ -85,6 +85,28 @@ public class PagamentoService {
                 .toList();
     }
 
+    /**
+     * Reservas avulsas de dias anteriores (ate 90 dias) que ainda tem valor a receber.
+     * O Financeiro mostra so o dia selecionado; quando o cliente paga no dia seguinte,
+     * a reserva some da lista do dia atual. Este painel evita que ela fique "esquecida".
+     * Ficam de fora: canceladas, nao comparecimento, mensalidades/matriculas (ja tem painel proprio) e valor zero.
+     */
+    @Transactional(readOnly = true)
+    public List<ReservaFinanceiroResponse> reservasPendentesAnteriores() {
+        LocalDateTime hoje = LocalDate.now().atStartOfDay();
+        LocalDateTime desde = hoje.minusDays(90);
+        return reservaRepository.findByInicioBetween(desde, hoje.minusNanos(1)).stream()
+                .filter(r -> r.getStatus() == com.aracabeach.domain.reserva.StatusReserva.CONFIRMADA
+                        || r.getStatus() == com.aracabeach.domain.reserva.StatusReserva.CONCLUIDA)
+                .filter(r -> r.getReservaRecorrenteId() == null)
+                .filter(r -> r.getObservacoes() == null || !r.getObservacoes().startsWith("Matr"))
+                .map(this::paraFinanceiroResponse)
+                .filter(f -> f.valorTotal().signum() > 0
+                        && ("PENDENTE".equals(f.statusPagamento()) || "PARCIAL".equals(f.statusPagamento())))
+                .sorted(Comparator.comparing(ReservaFinanceiroResponse::inicio))
+                .toList();
+    }
+
     private boolean mensalidadeDoMesPaga(Reserva reserva) {
         String referencia = java.time.YearMonth.from(reserva.getInicio()).toString(); // "yyyy-MM"
         return mensalidadeRepository.findByReservaRecorrenteId(reserva.getReservaRecorrenteId())
