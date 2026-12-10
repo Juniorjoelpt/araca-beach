@@ -18,7 +18,7 @@ spring:
       # 'update' cria/ajusta as tabelas automaticamente a cada start - ideal em desenvolvimento.
       # Trocar para 'validate' quando o projeto for para producao.
       ddl-auto: update
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
         format_sql: true

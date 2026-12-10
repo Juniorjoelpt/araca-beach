@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -30,10 +31,13 @@ public class ComissaoBackfill implements ApplicationRunner {
     private final AulaRepository aulaRepository;
     private final PagamentoMatriculaRepository pagamentoMatriculaRepository;
     private final ComissaoService comissaoService;
+    private final TransactionTemplate transactionTemplate;
 
     @Override
     public void run(ApplicationArguments args) {
         try {
+            // transacao para carregar matricula/turma/professor (lazy); fica dentro do try para uma falha so gerar aviso
+            transactionTemplate.executeWithoutResult(status -> {
             LocalDate inicioMes = LocalDate.now().withDayOfMonth(1);
 
             aulaRepository.findByInicioBetween(
@@ -51,6 +55,7 @@ public class ComissaoBackfill implements ApplicationRunner {
                         p.getId(), "Mensalidade " + p.getMatricula().getTurma().getNome() + " " + p.getReferenciaMes(),
                         p.getDataPagamento(), p.getValor());
             }
+            });
         } catch (Exception e) {
             log.warn("Nao foi possivel importar comissoes existentes: {}", e.getMessage());
         }
