@@ -9,7 +9,7 @@ import AvisoVencimentos from './AvisoVencimentos.jsx'
 import { authService } from '../services/authService.js'
 import logoIcone from '../assets/logos/icone-256.png'
 import logoMarcaDagua from '../assets/logos/logo-transparente.png'
-import NeveNatal, { GorroNatal } from './Natal.jsx'
+import NeveNatal, { GorroNatal, PapaiNoelNatal } from './Natal.jsx'
 
 const PERFIL_LABEL = { ADMIN: 'Administrador', RECEPCAO: 'Operador', GARCOM: 'Garçom' }
 
@@ -104,7 +104,7 @@ export default function Layout() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] h-[100dvh] transform transition-transform duration-300 ease-out ${menuAberto ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:max-w-none lg:z-auto bg-oceano-gradient text-white flex flex-col overflow-hidden`}
+        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] h-[100dvh] transform transition-transform duration-300 ease-out ${menuAberto ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:max-w-none lg:z-30 bg-oceano-gradient text-white flex flex-col overflow-hidden`}
       >
         {/* Textura ambiente: padrao de bolinhas extraido do logo, bem sutil */}
         <div className="absolute inset-0 textura-pontilhada text-white opacity-[0.05] pointer-events-none" />
@@ -168,6 +168,7 @@ export default function Layout() {
           </button>
         </div>
       </aside>
+      <PapaiNoelNatal />
 
       <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 bg-araca-azul relative overflow-hidden">
         {/* Marca d'agua: logo grande, fixa e discreta ao fundo de todas as paginas */}
@@ -177,7 +178,8 @@ export default function Layout() {
           aria-hidden="true"
           className="pointer-events-none select-none fixed bottom-0 right-0 z-0 w-[560px] max-w-[55vw] opacity-[0.10] -mb-10 -mr-10"
         />
-        <div className="relative z-10">
+        {/* sem z-index: os modais das paginas ficam acima do menu (z-30) */}
+        <div className="relative">
           <AvisoVencimentos />
           <AnimatePresence mode="wait">
             <motion.div

@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { emNatal } from './periodoNatal.js'
+import papaiNoel from '../assets/natal/papai-noel.png'
 import '../styles/natal.css'
 
 // Flocos gerados uma vez só: posição, tamanho e velocidade variados.
@@ -30,5 +32,33 @@ export function GorroNatal() {
       <rect x="3" y="21" width="30" height="7" rx="3.5" fill="#fff" />
       <circle cx="33" cy="6" r="4" fill="#fff" />
     </svg>
+  )
+}
+
+// Papai Noel espiando pela borda direita do menu (só no computador), em momentos aleatórios.
+export function PapaiNoelNatal() {
+  const [visita, setVisita] = useState(null)
+
+  useEffect(() => {
+    if (!emNatal()) return
+    let timer
+    const agendar = (minSeg, maxSeg) => {
+      timer = setTimeout(() => {
+        setVisita({ id: Date.now(), top: 15 + Math.random() * 50 })
+        agendar(40, 120)
+      }, (minSeg + Math.random() * (maxSeg - minSeg)) * 1000)
+    }
+    agendar(8, 25)
+    return () => clearTimeout(timer)
+  }, [])
+
+  if (!visita) return null
+
+  // Duas cópias: o corpo fica atrás do menu e só a luva passa por cima da borda.
+  return (
+    <div key={visita.id} className="natal-noel" style={{ '--noel-top': `${visita.top}%` }} aria-hidden="true">
+      <img src={papaiNoel} alt="" className="natal-noel-corpo" onAnimationEnd={() => setVisita(null)} />
+      <img src={papaiNoel} alt="" className="natal-noel-luva" />
+    </div>
   )
 }
