@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { CalendarPlus, CalendarCheck, GraduationCap, Wallet, UserRound, LogOut, Ticket } from 'lucide-react'
 import { portalAuthService } from '../services/portalAuthService.js'
 import logoIcone from '../assets/logos/icone-256.png'
+import NeveNatal, { GorroNatal } from './Natal.jsx'
 
 const abas = [
   { to: '/portal', label: 'Agendar', icon: CalendarPlus, end: true },
@@ -22,10 +23,14 @@ export default function PortalLayout() {
 
   return (
     <div className="min-h-screen flex flex-col bg-araca-areia">
+      <NeveNatal />
       {/* Cabecalho fixo no topo */}
       <header className="bg-araca-azul text-white px-4 py-3 flex items-center justify-between sticky top-0 z-10 shadow-md">
         <div className="flex items-center gap-2">
-          <img src={logoIcone} alt="Araça Beach" className="w-9 h-9 rounded-full" />
+          <span className="natal-logo">
+            <img src={logoIcone} alt="Araça Beach" className="w-9 h-9 rounded-full" />
+            <GorroNatal />
+          </span>
           <div>
             <p className="font-title text-sm leading-none">ARAÇA <span className="text-araca-verde">BEACH</span></p>
             {cliente && <p className="text-[11px] text-white/60 mt-0.5">Olá, {cliente.nome.split(' ')[0]}</p>}

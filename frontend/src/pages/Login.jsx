@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { authService } from '../services/authService.js'
 import logoIcone from '../assets/logos/icone-256.png'
+import NeveNatal, { GorroNatal } from '../components/Natal.jsx'
 
 export default function Login() {
   const [login, setLogin] = useState('')
@@ -23,6 +24,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen relative flex items-center justify-center bg-oceano-gradient overflow-hidden">
+      <NeveNatal />
       {/* Textura ambiente de bolinhas, ecoando o padrao da raquete no logo */}
       <div className="absolute inset-0 textura-pontilhada text-white opacity-[0.06] pointer-events-none" />
 
@@ -51,14 +53,19 @@ export default function Login() {
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 bg-white/95 backdrop-blur rounded-2xl shadow-lg p-10 w-full max-w-sm"
       >
-        <motion.img
-          src={logoIcone}
-          alt="Araça Beach"
-          initial={{ scale: 0.7, opacity: 0, rotate: -8 }}
-          animate={{ scale: 1, opacity: 1, rotate: 0 }}
-          transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="w-16 h-16 rounded-full mx-auto mb-4 shadow-glow"
-        />
+        <div className="flex justify-center mb-4">
+          <span className="natal-logo">
+            <motion.img
+              src={logoIcone}
+              alt="Araça Beach"
+              initial={{ scale: 0.7, opacity: 0, rotate: -8 }}
+              animate={{ scale: 1, opacity: 1, rotate: 0 }}
+              transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              className="w-16 h-16 rounded-full shadow-glow"
+            />
+            <GorroNatal />
+          </span>
+        </div>
         <h1 className="font-title text-3xl text-araca-verde-escuro text-center mb-1">
           ARAÇA <span className="text-araca-verde-escuro">BEACH</span>
         </h1>

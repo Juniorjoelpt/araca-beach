@@ -9,6 +9,7 @@ import AvisoVencimentos from './AvisoVencimentos.jsx'
 import { authService } from '../services/authService.js'
 import logoIcone from '../assets/logos/icone-256.png'
 import logoMarcaDagua from '../assets/logos/logo-transparente.png'
+import NeveNatal, { GorroNatal } from './Natal.jsx'
 
 const PERFIL_LABEL = { ADMIN: 'Administrador', RECEPCAO: 'Operador', GARCOM: 'Garçom' }
 
@@ -77,6 +78,7 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen lg:flex">
+      <NeveNatal />
       {/* Barra superior (so no celular/tablet) */}
       <header className="lg:hidden sticky top-0 z-40 bg-oceano-gradient text-white flex items-center gap-3 px-4 py-3 shadow-md pt-[max(0.75rem,env(safe-area-inset-top))]">
         <button
@@ -88,7 +90,10 @@ export default function Layout() {
         >
           <Menu size={24} />
         </button>
-        <img src={logoIcone} alt="" className="w-8 h-8 rounded-full" />
+        <span className="natal-logo">
+          <img src={logoIcone} alt="" className="w-8 h-8 rounded-full" />
+          <GorroNatal />
+        </span>
         <span className="font-title text-lg tracking-wide leading-none">
           ARAÇA <span className="text-araca-verde">BEACH</span>
         </span>
@@ -105,7 +110,10 @@ export default function Layout() {
         <div className="absolute inset-0 textura-pontilhada text-white opacity-[0.05] pointer-events-none" />
 
         <div className="relative z-10 p-6 border-b border-white/10 flex items-center gap-3">
-          <img src={logoIcone} alt="Araça Beach" className="w-11 h-11 rounded-full shadow-glow" />
+          <span className="natal-logo">
+            <img src={logoIcone} alt="Araça Beach" className="w-11 h-11 rounded-full shadow-glow" />
+            <GorroNatal />
+          </span>
           <div className="flex-1">
             <h1 className="font-title text-xl tracking-wide leading-none text-white whitespace-nowrap">
               ARAÇA <span className="text-araca-verde">BEACH</span>

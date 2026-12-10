@@ -1,0 +1,34 @@
+/* Enfeites de Natal — só renderizados no período natalino (ver components/Natal.jsx) */
+
+.natal-neve {
+  /* acima do conteúdo e do menu, abaixo dos modais e do menu do celular (z-50); não captura cliques */
+  position: fixed; inset: 0; z-index: 45;
+  pointer-events: none; overflow: hidden;
+}
+.natal-neve span {
+  position: absolute; top: -24px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 3px rgba(4, 30, 60, .45);
+  opacity: .8;
+  animation: natal-cair linear infinite;
+}
+@keyframes natal-cair {
+  0%   { transform: translate(0, 0); }
+  50%  { transform: translate(18px, 50vh); }
+  100% { transform: translate(-6px, 105vh); }
+}
+
+/* invólucro da logo: o gorro se posiciona em relação a ele, proporcional ao tamanho da logo */
+.natal-logo { position: relative; display: inline-block; flex-shrink: 0; line-height: 0; }
+.natal-gorro {
+  position: absolute; top: -34%; left: -20%;
+  width: 82%; height: auto;
+  transform: rotate(-18deg);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .natal-neve { display: none; }
+}
