@@ -47,7 +47,7 @@ export function imprimirPedido(comanda, pedido) {
   const marcaCortesia = comanda.cortesia ? '<div class="c forte">*** CORTESIA ***</div>' : ''
   const porPraca = {}
   pedido.itens.filter((i) => !i.cancelado).forEach((i) => {
-    ;(porPraca[i.praca] ||= []).push(i)
+    (porPraca[i.praca] ||= []).push(i)
   })
   const nomes = { COZINHA: 'COZINHA', BAR: 'BAR' }
   const corpo = Object.entries(porPraca).map(([praca, itens]) => `

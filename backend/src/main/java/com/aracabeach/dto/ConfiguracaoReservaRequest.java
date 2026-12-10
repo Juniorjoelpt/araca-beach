@@ -13,6 +13,8 @@ public record ConfiguracaoReservaRequest(
         @NotNull @DecimalMin("0") @DecimalMax("100") BigDecimal percentualMultaNoShow,
         @NotNull @DecimalMin("0") @DecimalMax("100") BigDecimal descontoMensalistaPercentual,
         boolean listaEsperaAtiva,
-        @Min(0) int horasAvisoFaltaAula
+        @Min(0) int horasAvisoFaltaAula,
+        @Min(0) Integer duracaoMaximaHoras,
+        @Min(0) Integer antecedenciaMaximaDias
 ) {
 }

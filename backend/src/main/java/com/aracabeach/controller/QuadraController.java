@@ -30,6 +30,7 @@ public class QuadraController {
 
     @PutMapping("/{id}")
     public Quadra atualizar(@PathVariable Long id, @Valid @RequestBody Quadra quadra) {
+        buscar(id);
         modalidadeService.exigir(quadra.getTipo());
         quadra.setId(id);
         return quadraRepository.save(quadra);
@@ -37,6 +38,16 @@ public class QuadraController {
 
     @DeleteMapping("/{id}")
     public void remover(@PathVariable Long id) {
-        quadraRepository.deleteById(id);
+        try {
+            quadraRepository.delete(buscar(id)); // fora de transacao: o commit acontece aqui
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            throw new IllegalStateException("Esta quadra já tem reservas ou outros registros e não pode ser excluída. "
+                    + "Edite e mude o status para Inativa.");
+        }
+    }
+
+    private Quadra buscar(Long id) {
+        return quadraRepository.findById(id).orElseThrow(
+                () -> new com.aracabeach.exception.RecursoNaoEncontradoException("Quadra não encontrada: " + id));
     }
 }

@@ -9,6 +9,8 @@ const vazio = { nome: '', tipo: '', valorHora: '', capacidade: '' }
 const msgErro = (err, padrao) => err?.response?.data?.mensagem || padrao
 
 export default function Quadras() {
+  // Cadastro, preco e exclusao de quadras: so ADMIN (o backend tambem recusa).
+  const admin = (() => { try { return JSON.parse(localStorage.getItem('araca_beach_usuario'))?.perfil === "ADMIN" } catch { return false } })()
   const [quadras, setQuadras] = useState([])
   const [form, setForm] = useState(vazio)
   const [editando, setEditando] = useState(null) // quadra em edição (objeto completo)
@@ -147,7 +149,7 @@ export default function Quadras() {
         Quadras
       </h2>
 
-      <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow p-6 mb-6 grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+      {admin && (<form onSubmit={handleSubmit} className="bg-white rounded-xl shadow p-6 mb-6 grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
         {editando && (
           <div className="md:col-span-5 flex items-center justify-between bg-araca-areia/60 rounded-lg px-3 py-2 text-sm text-araca-azul">
             <span>Editando <strong>{editando.nome}</strong></span>
@@ -214,7 +216,7 @@ export default function Quadras() {
             {editando ? 'Salvar' : 'Adicionar'}
           </button>
         </div>
-      </form>
+      </form>)}
 
       {painelModalidades && (
         <div className="bg-white rounded-xl shadow p-5 mb-6">
@@ -295,6 +297,7 @@ export default function Quadras() {
                 <td className="px-4 py-3">{q.capacidade ?? '—'}</td>
                 <td className="px-4 py-3">{q.status}</td>
                 <td className="px-4 py-3 text-right space-x-3">
+                  {admin && <>
                   <button
                     onClick={() => iniciarEdicao(q)}
                     className="text-araca-azul hover:underline"
@@ -307,6 +310,7 @@ export default function Quadras() {
                   >
                     Remover
                   </button>
+                  </>}
                 </td>
               </tr>
             ))}

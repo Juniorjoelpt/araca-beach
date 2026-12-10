@@ -20,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.aracabeach.domain.reserva.StatusReserva;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -47,6 +48,26 @@ public class PagamentoService {
     public Pagamento registrar(PagamentoRequest request) {
         Reserva reserva = reservaRepository.findById(request.reservaId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Reserva nao encontrada: " + request.reservaId()));
+
+        if (request.valor().stripTrailingZeros().scale() > 2) {
+            throw new IllegalArgumentException("O valor deve ter no máximo 2 casas decimais.");
+        }
+        // Cancelada/no-show so recebe se ficou multa a pagar (a multa vira o valor devido da reserva).
+        boolean temMulta = reserva.getTaxaCancelamento() != null && reserva.getTaxaCancelamento().signum() > 0;
+        if ((reserva.getStatus() == StatusReserva.CANCELADA || reserva.getStatus() == StatusReserva.NAO_COMPARECEU)
+                && !temMulta) {
+            throw new IllegalArgumentException("Esta reserva está " + reserva.getStatus()
+                    + " sem multa: não há valor a receber.");
+        }
+        BigDecimal pago = pagamentoRepository.findByReservaId(reserva.getId()).stream()
+                .map(Pagamento::getValor).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal devido = reserva.getValorTotal() != null ? reserva.getValorTotal() : BigDecimal.ZERO;
+        BigDecimal falta = devido.subtract(pago);
+        if (request.valor().compareTo(falta) > 0) {
+            throw new IllegalArgumentException(falta.signum() <= 0
+                    ? "Esta reserva já está paga."
+                    : "O valor passa do que falta pagar (R$ " + falta.setScale(2) + ").");
+        }
 
         Pagamento pagamento = Pagamento.builder()
                 .reserva(reserva)

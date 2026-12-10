@@ -1,7 +1,10 @@
 package com.aracabeach.domain.quadra;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import lombok.AllArgsConstructor;
@@ -25,6 +28,8 @@ public class Quadra {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Informe o nome da quadra")
+    @Size(max = 80, message = "O nome pode ter no máximo 80 caracteres")
     @Column(nullable = false, length = 80)
     private String nome;
 
@@ -39,6 +44,8 @@ public class Quadra {
     @Builder.Default
     private StatusQuadra status = StatusQuadra.DISPONIVEL;
 
+    @NotNull(message = "Informe o valor da hora")
+    @DecimalMin(value = "0", message = "O valor da hora não pode ser negativo")
     @Column(name = "valor_hora", nullable = false, precision = 10, scale = 2)
     private BigDecimal valorHora;
 

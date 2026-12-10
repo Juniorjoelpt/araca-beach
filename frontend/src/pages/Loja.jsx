@@ -20,6 +20,8 @@ function categoriaInfo(value) {
 const produtoVazio = { nome: '', categoria: 'BEBIDA', preco: '', custo: '', estoque: '', ehAluguel: false }
 
 export default function Loja() {
+  // Cadastro, preco e exclusao de produtos: so ADMIN (o backend tambem recusa).
+  const admin = (() => { try { return JSON.parse(localStorage.getItem('araca_beach_usuario'))?.perfil === 'ADMIN' } catch { return false } })()
   const [produtos, setProdutos] = useState([])
   const [clientes, setClientes] = useState([])
   const [comandasAbertas, setComandasAbertas] = useState([])
@@ -200,13 +202,13 @@ export default function Loja() {
       <div className="bg-white rounded-xl shadow p-6 mb-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-semibold text-araca-azul">Produtos</h3>
-          <button
+          {admin && <button
             onClick={abrirNovoProduto}
             className="flex items-center gap-2 bg-araca-verde text-araca-azul font-semibold px-4 py-2 rounded-xl hover:opacity-90 hover:shadow-glow transition flex-wrap"
           >
             <Plus size={16} />
             Novo Produto
-          </button>
+          </button>}
         </div>
 
         {produtos.length === 0 && (
@@ -233,7 +235,7 @@ export default function Loja() {
                   }`}>
                     {semEstoque ? 'Sem estoque' : `Estoque: ${p.estoque}`}
                   </p>
-                  <div className="flex items-center gap-3 mt-3 pt-3 border-t flex-wrap">
+                  {admin && <div className="flex items-center gap-3 mt-3 pt-3 border-t flex-wrap">
                     <button
                       onClick={() => abrirEdicaoProduto(p)}
                       className="flex items-center gap-1 text-xs text-araca-verde-escuro hover:underline flex-wrap"
@@ -246,7 +248,7 @@ export default function Loja() {
                     >
                       <Trash2 size={13} /> Excluir
                     </button>
-                  </div>
+                  </div>}
                 </div>
               </div>
             )

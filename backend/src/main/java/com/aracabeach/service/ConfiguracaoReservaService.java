@@ -18,8 +18,12 @@ public class ConfiguracaoReservaService {
     /** Le a configuracao; se ainda nao foi salva, devolve os padroes (sem gravar - seguro em transacao readOnly). */
     @Transactional(readOnly = true)
     public ConfiguracaoReserva obter() {
-        return repository.findById(ConfiguracaoReserva.ID_UNICO)
+        ConfiguracaoReserva c = repository.findById(ConfiguracaoReserva.ID_UNICO)
                 .orElseGet(() -> ConfiguracaoReserva.builder().id(ConfiguracaoReserva.ID_UNICO).build());
+        // Colunas novas chegam nulas em bancos antigos: aplica os padroes.
+        if (c.getDuracaoMaximaHoras() == null) c.setDuracaoMaximaHoras(ConfiguracaoReserva.DURACAO_MAXIMA_PADRAO);
+        if (c.getAntecedenciaMaximaDias() == null) c.setAntecedenciaMaximaDias(ConfiguracaoReserva.ANTECEDENCIA_MAXIMA_PADRAO);
+        return c;
     }
 
     @Transactional
@@ -32,6 +36,8 @@ public class ConfiguracaoReservaService {
         c.setDescontoMensalistaPercentual(request.descontoMensalistaPercentual());
         c.setListaEsperaAtiva(request.listaEsperaAtiva());
         c.setHorasAvisoFaltaAula(request.horasAvisoFaltaAula());
+        c.setDuracaoMaximaHoras(request.duracaoMaximaHoras() != null ? request.duracaoMaximaHoras() : ConfiguracaoReserva.DURACAO_MAXIMA_PADRAO);
+        c.setAntecedenciaMaximaDias(request.antecedenciaMaximaDias() != null ? request.antecedenciaMaximaDias() : ConfiguracaoReserva.ANTECEDENCIA_MAXIMA_PADRAO);
         ConfiguracaoReserva salva = repository.save(c);
         auditoria.detalhe("Antes: " + antes + " | Depois: " + resumo(salva));
         return salva;
@@ -40,6 +46,8 @@ public class ConfiguracaoReservaService {
     private String resumo(ConfiguracaoReserva c) {
         return "cancelamento grátis " + c.getHorasCancelamentoGratis() + "h, multa " + c.getPercentualMulta()
                 + "%, no-show " + c.getPercentualMultaNoShow() + "%, desc. mensalista "
-                + c.getDescontoMensalistaPercentual() + "%, espera " + c.isListaEsperaAtiva();
+                + c.getDescontoMensalistaPercentual() + "%, espera " + c.isListaEsperaAtiva()
+                + ", duração máx. " + c.getDuracaoMaximaHoras() + "h, antecedência máx. " + c.getAntecedenciaMaximaDias()
+                + " dias";
     }
 }

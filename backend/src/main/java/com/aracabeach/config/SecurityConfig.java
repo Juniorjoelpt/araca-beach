@@ -51,7 +51,12 @@ public class SecurityConfig {
                         // Pagamentos fica aberto para ADMIN e RECEPCAO (Operador): e a tela
                         // onde a recepcao confirma o pagamento de uma reserva/cobranca no
                         // balcao, entao bloquear para RECEPCAO inviabilizaria o uso diario.
+                        // Estornar (excluir) recebimento tira dinheiro do caixa: so ADMIN.
+                        .requestMatchers(HttpMethod.DELETE, "/api/pagamentos/**").hasRole("ADMIN")
                         .requestMatchers("/api/pagamentos/**").hasAnyRole("ADMIN", "RECEPCAO")
+                        // Quadras e produtos: a recepcao consulta; cadastro, preco e exclusao so ADMIN.
+                        .requestMatchers(HttpMethod.GET, "/api/quadras/**", "/api/produtos/**").hasAnyRole("ADMIN", "RECEPCAO")
+                        .requestMatchers("/api/quadras/**", "/api/produtos/**").hasRole("ADMIN")
                         .requestMatchers("/api/caixa/**").hasAnyRole("ADMIN", "RECEPCAO")
                         .requestMatchers("/api/despesas/**", "/api/despesas-recorrentes/**").hasRole("ADMIN")
                         // Mensalidades e Matriculas (criar/listar/desativar/dar baixa) ficam

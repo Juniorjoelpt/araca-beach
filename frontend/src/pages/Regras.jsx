@@ -77,6 +77,8 @@ export default function Regras() {
         descontoMensalistaPercentual: Number(config.descontoMensalistaPercentual),
         listaEsperaAtiva: !!config.listaEsperaAtiva,
         horasAvisoFaltaAula: Number(config.horasAvisoFaltaAula),
+        duracaoMaximaHoras: Number(config.duracaoMaximaHoras),
+        antecedenciaMaximaDias: Number(config.antecedenciaMaximaDias),
       })
       setSucesso('Regras salvas.')
     } catch (err) {
@@ -194,6 +196,8 @@ export default function Regras() {
             {campoNumero('percentualMultaNoShow', 'Multa de não comparecimento', '% da reserva')}
             {campoNumero('descontoMensalistaPercentual', 'Desconto para mensalista', '%', 'Vale para clientes com mensalidade ativa.')}
             {campoNumero('horasAvisoFaltaAula', 'Aviso de falta em aula de pacote', 'horas antes', 'Dentro do prazo, o crédito do pacote é devolvido.')}
+            {campoNumero('duracaoMaximaHoras', 'Duração máxima de uma reserva', 'horas', 'Vale para recepção e portal. 0 = sem limite.')}
+            {campoNumero('antecedenciaMaximaDias', 'Reservar com no máximo', 'dias de antecedência', 'Vale para recepção e portal. 0 = sem limite.')}
           </div>
           <label className="flex items-center gap-2 text-sm text-gray-700">
             <input type="checkbox" checked={!!config.listaEsperaAtiva}

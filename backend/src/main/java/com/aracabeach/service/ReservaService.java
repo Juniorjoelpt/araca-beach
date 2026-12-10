@@ -84,6 +84,7 @@ public class ReservaService {
     public Reserva criarReserva(Quadra quadra, Cliente cliente, LocalDateTime inicio, LocalDateTime fim,
                                 OrigemReserva origem, String observacoes, java.math.BigDecimal valorPersonalizado) {
         validarHorarioReservavel(quadra, inicio, fim);
+        validarLimites(inicio, fim);
         validarDisponibilidade(quadra.getId(), inicio, fim, null);
 
         PrecoResponse preco = precificacaoService.calcular(quadra, inicio, fim, cliente.getId());
@@ -117,6 +118,20 @@ public class ReservaService {
             String motivo = bloqueios.get(0).getMotivo();
             throw new ConflitoHorarioException("Quadra bloqueada nesse horario"
                     + (motivo != null && !motivo.isBlank() ? " (" + motivo + ")." : "."));
+        }
+    }
+
+    /** Duracao maxima e antecedencia maxima (Regras de reserva). */
+    void validarLimites(LocalDateTime inicio, LocalDateTime fim) {
+        ConfiguracaoReserva cfg = configuracaoService.obter();
+        long minutos = Duration.between(inicio, fim).toMinutes();
+        if (cfg.getDuracaoMaximaHoras() > 0 && minutos > cfg.getDuracaoMaximaHoras() * 60L) {
+            throw new IllegalArgumentException("A reserva pode durar no máximo " + cfg.getDuracaoMaximaHoras() + " hora(s).");
+        }
+        if (cfg.getAntecedenciaMaximaDias() > 0
+                && inicio.toLocalDate().isAfter(LocalDate.now().plusDays(cfg.getAntecedenciaMaximaDias()))) {
+            throw new IllegalArgumentException("Só é possível reservar com até " + cfg.getAntecedenciaMaximaDias()
+                    + " dias de antecedência.");
         }
     }
 

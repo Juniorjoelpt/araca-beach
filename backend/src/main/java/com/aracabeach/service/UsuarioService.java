@@ -47,6 +47,10 @@ public class UsuarioService {
     @Transactional
     public UsuarioResponse alterarStatus(Long id, boolean ativo) {
         Usuario usuario = buscarPorId(id);
+        // Quem desativa e sempre um ADMIN ativo; barrando a si mesmo, nunca sobra zero admin ativo.
+        if (!ativo && usuario.getLogin().equals(com.aracabeach.config.OperadorAtual.login())) {
+            throw new IllegalArgumentException("Você não pode desativar o seu próprio usuário.");
+        }
         usuario.setAtivo(ativo);
         auditoria.detalhe("Usuário '" + usuario.getLogin() + "' " + (ativo ? "ativado" : "desativado"));
         return paraResponse(usuarioRepository.save(usuario));

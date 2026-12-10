@@ -52,4 +52,13 @@ public class ConfiguracaoReserva {
     @Builder.Default
     @Column(nullable = false)
     private int horasAvisoFaltaAula = 12;
+
+    /** Duracao maxima de uma reserva avulsa (recepcao e portal). 0 = sem limite. Nulo = padrao (instalacoes antigas). */
+    private Integer duracaoMaximaHoras;
+
+    /** Com quantos dias de antecedencia, no maximo, se pode reservar. 0 = sem limite. Nulo = padrao. */
+    private Integer antecedenciaMaximaDias;
+
+    public static final int DURACAO_MAXIMA_PADRAO = 4;
+    public static final int ANTECEDENCIA_MAXIMA_PADRAO = 90;
 }

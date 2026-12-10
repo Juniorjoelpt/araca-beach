@@ -2,6 +2,11 @@ spring:
   application:
     name: araca-beach-api
 
+  # Mensagens de validacao (@NotNull, @Min...) em portugues
+  web:
+    locale: pt_BR
+    locale-resolver: fixed
+
   datasource:
     url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:aracabeach}?createDatabaseIfNotExist=true&useTimezone=true&serverTimezone=America/Fortaleza
     username: ${DB_USERNAME:root}

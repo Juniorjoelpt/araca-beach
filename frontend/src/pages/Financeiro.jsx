@@ -105,6 +105,11 @@ export default function Financeiro() {
   async function handleRegistrarPagamento(e) {
     e.preventDefault()
     setErro('')
+    const falta = Number(reservaSelecionada.valorTotal) - Number(reservaSelecionada.valorPago)
+    if (Number(pagamento.valor) > falta + 0.001) {
+      setErro(`O valor passa do que falta pagar (R$ ${falta.toFixed(2)}).`)
+      return
+    }
     try {
       await financeiroService.registrarPagamento({
         reservaId: reservaSelecionada.reservaId,
@@ -114,8 +119,8 @@ export default function Financeiro() {
       })
       setReservaSelecionada(null)
       carregar()
-    } catch {
-      setErro('Não foi possível registrar o pagamento.')
+    } catch (err) {
+      setErro(err.response?.data?.mensagem || 'Não foi possível registrar o pagamento.')
     }
   }
 
@@ -453,7 +458,9 @@ export default function Financeiro() {
               Registrar pagamento — {reservaSelecionada.clienteNome}
             </h3>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Valor (R$)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Valor (R$) — falta pagar R$ {(Number(reservaSelecionada.valorTotal) - Number(reservaSelecionada.valorPago)).toFixed(2)}
+              </label>
               <MoneyInput
                 min="0.01"
                 className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-araca-verde"

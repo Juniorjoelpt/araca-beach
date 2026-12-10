@@ -3,7 +3,7 @@
 Sistema web para gestão da arena **Araça Beach** (Vôlei, Futevôlei e Beach Tennis),
 cobrindo reservas de quadras, financeiro, aulas, torneios e loja/consumo.
 
-Uso interno da equipe da arena (admin e recepção) — sem portal externo para clientes nesta versão.
+Painel da equipe (admin, recepção e garçom) e portal do cliente (reservas, aulas e conta).
 
 ## Estrutura do projeto
 
@@ -155,6 +155,14 @@ quando for a hora.
   multa de cancelamento tardio e de no-show, desconto de mensalista, preço por horário (pico/fora de pico),
   bloqueio de quadra (manutenção/evento) e lista de espera (e-mail quando o horário libera).
   Padrões: 24h grátis, multa 50%, no-show 100%, desconto 0%.
+  Também define a **duração máxima** de uma reserva (padrão 4h) e a **antecedência máxima** (padrão 90 dias), que valem
+  para recepção e portal (0 = sem limite). No portal a reserva também precisa caber no horário
+  `araca-beach.portal.horario-abertura/fechamento` (padrão 6h às 23h).
+- **Pagamento de reserva**: não aceita valor acima do que falta pagar, mais de 2 casas decimais, nem reserva cancelada
+  ou de no-show sem multa. Excluir (estornar) um recebimento é só ADMIN.
+- **Quadras e produtos**: a recepção só consulta; cadastrar, mudar preço e excluir é só ADMIN. Quadra ou produto que já
+  tem histórico não pode ser excluído (mude a quadra para *Inativa*; zere o estoque do produto).
+- **Usuários**: ninguém consegue desativar o próprio usuário (evita ficar sem administrador).
 - **Pacotes de aulas** (menu *Pacotes de aulas*): planos, venda, saldo de aulas, agendamento (reserva a quadra),
   chamada/presença e reposição (falta avisada devolve o crédito).
 - **Comissões** (menu *Comissões*, só ADMIN): lançadas automaticamente por aula avulsa, mensalidade de turma paga
@@ -188,6 +196,17 @@ quando for a hora.
     `chrome.exe --kiosk-printing` e deixe a térmica como impressora padrão. A conta impressa é uma pré-conta, sem valor
     fiscal (NFC-e não está incluída).
 - Ao atualizar um banco existente, rode `backend/sql/03-migracao-regras-pacotes-comissao.sql` uma vez.
+
+## Testes de regressão
+
+`scripts/teste-correcoes-1.mjs` confere, pela API, as correções da 1ª rodada de testes (pagamentos, permissões,
+limites de reserva, validações e erros tratados). Rode **só contra um banco de teste** (ele cria registros):
+
+```bash
+node scripts/teste-correcoes-1.mjs http://127.0.0.1:8080/api
+```
+
+No frontend, `npm run lint` usa `frontend/.eslintrc.cjs`.
 
 ## Deploy em produção
 

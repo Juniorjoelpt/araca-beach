@@ -24,8 +24,9 @@ public class ProdutoController {
 
     @PostMapping
     public Produto criar(@Valid @RequestBody ProdutoRequest request) {
+        exigirNomeUnico(request.nome(), null);
         Produto produto = Produto.builder()
-                .nome(request.nome())
+                .nome(request.nome().trim())
                 .categoria(request.categoria())
                 .preco(request.preco())
                 .estoque(request.estoque() != null ? request.estoque() : 0)
@@ -39,7 +40,8 @@ public class ProdutoController {
     public Produto atualizar(@PathVariable Long id, @Valid @RequestBody ProdutoRequest request) {
         Produto produto = produtoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Produto não encontrado: " + id));
-        produto.setNome(request.nome());
+        exigirNomeUnico(request.nome(), id);
+        produto.setNome(request.nome().trim());
         produto.setCategoria(request.categoria());
         produto.setPreco(request.preco());
         produto.setEstoque(request.estoque() != null ? request.estoque() : 0);
@@ -50,6 +52,21 @@ public class ProdutoController {
 
     @DeleteMapping("/{id}")
     public void remover(@PathVariable Long id) {
-        produtoRepository.deleteById(id);
+        Produto produto = produtoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Produto não encontrado: " + id));
+        try {
+            produtoRepository.delete(produto); // fora de transacao: o commit acontece aqui
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            throw new IllegalStateException("Este produto já foi vendido em comandas e não pode ser excluído. "
+                    + "Para tirá-lo de venda, zere o estoque.");
+        }
+    }
+
+    /** Nome repetido (ignorando maiusculas e espacos) confunde a venda no balcao. */
+    private void exigirNomeUnico(String nome, Long idAtual) {
+        String alvo = nome.trim();
+        boolean repetido = produtoRepository.findAll().stream()
+                .anyMatch(p -> p.getNome().trim().equalsIgnoreCase(alvo) && !p.getId().equals(idAtual));
+        if (repetido) throw new IllegalArgumentException("Já existe um produto com o nome \"" + alvo + "\".");
     }
 }

@@ -125,6 +125,13 @@ public class PortalReservaService {
         if (request.inicio().isBefore(LocalDateTime.now())) {
             throw new IllegalArgumentException("Não é possível reservar um horário no passado.");
         }
+        // Mesma janela usada para montar a grade de horarios do portal.
+        LocalDateTime abre = request.inicio().toLocalDate().atTime(horarioAbertura, 0);
+        LocalDateTime fecha = request.inicio().toLocalDate().atStartOfDay().plusHours(horarioFechamento);
+        if (request.inicio().isBefore(abre) || request.fim().isAfter(fecha)) {
+            throw new IllegalArgumentException("Fora do horário de funcionamento (" + horarioAbertura
+                    + "h às " + horarioFechamento + "h).");
+        }
 
         Quadra quadra = quadraRepository.findById(request.quadraId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Quadra não encontrada: " + request.quadraId()));
